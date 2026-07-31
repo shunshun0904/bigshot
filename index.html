@@ -77,6 +77,40 @@ body{
 .die u{display:block;width:6px;height:6px;border-radius:50%;background:var(--brass);visibility:hidden}
 .die u.on{visibility:visible}
 
+/* ---------- 3D dice ---------- */
+.dicebox{height:96px;display:flex;align-items:center;justify-content:center;perspective:300px;margin:4px 0 0}
+.dicehop{transform-style:preserve-3d}
+.dicebox.rolling .dicehop{animation:dicehop 1.05s cubic-bezier(.32,.7,.4,1)}
+@keyframes dicehop{
+  0%{transform:translateY(2px) scale(.9)}
+  35%{transform:translateY(-26px) scale(1.06)}
+  70%{transform:translateY(3px) scale(.97)}
+  86%{transform:translateY(-6px) scale(1.02)}
+  100%{transform:translateY(0) scale(1)}
+}
+.cube3d{position:relative;width:56px;height:56px;transform-style:preserve-3d;
+  transition:transform 1.05s cubic-bezier(.16,.72,.24,1)}
+.cube3d.landed{animation:dicepop .45s ease-out}
+@keyframes dicepop{0%{filter:brightness(1.85) saturate(.6)}100%{filter:none}}
+.f{position:absolute;width:56px;height:56px;border-radius:9px;
+  background:linear-gradient(148deg,#f6eed9 0%,#e4d7b6 52%,#cdbc96 100%);
+  box-shadow:0 0 0 1px rgba(50,34,10,.45) inset, 0 0 0 3px rgba(255,255,255,.28) inset;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:1px;
+  backface-visibility:hidden}
+.f u{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#4a3a20,#160f04 70%);
+  align-self:center;justify-self:center;visibility:hidden;box-shadow:0 1px 0 rgba(255,255,255,.4)}
+.f u.on{visibility:visible}
+.diceshadow{position:absolute;width:56px;height:11px;border-radius:50%;background:rgba(0,0,0,.5);
+  filter:blur(3px);margin-top:74px}
+.dicebox.rolling .diceshadow{animation:diceshadow 1.05s cubic-bezier(.32,.7,.4,1)}
+@keyframes diceshadow{
+  0%{transform:scale(.92);opacity:.5}
+  35%{transform:scale(.6);opacity:.22}
+  70%{transform:scale(1);opacity:.5}
+  100%{transform:scale(.92);opacity:.45}
+}
+@media (prefers-reduced-motion:reduce){.cube3d{transition:none}}
+
 /* ---------- players ---------- */
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 .seat{border:1px solid var(--line);padding:6px 5px;background:rgba(0,0,0,.2);position:relative;min-height:78px}
@@ -158,21 +192,22 @@ const LOAN_MAX = 9;                              // 借用書は9枚まで（9,8
 const LOAN_COST = 10;                            // 借用書1枚につき決算で −10
 
 // 街区。11区画（9〜21）＋公園2つ＝13エリア。
-// x,y,w,h は SVG の座標（viewBox 0 0 110 94）。park は隣接する公園の番号（×2 の印）。
+// x,y,w,h は SVG の座標（viewBox 0 0 113 109）。街区どうしの隙間3が街路になる。
+// park は隣接する公園の番号（×2 の印）。
 const AREAS = [
-  {id: 0, kind:'lot',  v: 9, park:0, x: 2, y: 2, w:25, h:21},
-  {id: 1, kind:'lot',  v:20, park:null, x:29, y: 2, w:25, h:21},
-  {id: 2, kind:'lot',  v:18, park:null, x:56, y: 2, w:25, h:21},
-  {id: 3, kind:'lot',  v:13, park:1, x:83, y: 2, w:25, h:21},
-  {id: 4, kind:'park', v: 0, park:null, x: 2, y:25, w:25, h:21, nm:'西公園'},
-  {id: 5, kind:'lot',  v:11, park:0, x:29, y:25, w:25, h:21},
-  {id: 6, kind:'lot',  v:12, park:1, x:56, y:25, w:25, h:21},
-  {id: 7, kind:'park', v: 0, park:null, x:83, y:25, w:25, h:21, nm:'東公園'},
-  {id: 8, kind:'lot',  v:10, park:0, x: 2, y:48, w:25, h:21},
-  {id: 9, kind:'lot',  v:17, park:null, x:29, y:48, w:25, h:21},
-  {id:10, kind:'lot',  v:16, park:null, x:56, y:48, w:25, h:21},
-  {id:11, kind:'lot',  v:14, park:1, x:83, y:48, w:25, h:21},
-  {id:12, kind:'lot',  v:21, park:null, x:29, y:71, w:52, h:21}
+  {id: 0, kind:'lot',  v: 9, park:0, x: 2, y: 2, w:25, h:24},
+  {id: 1, kind:'lot',  v:20, park:null, x:30, y: 2, w:25, h:24},
+  {id: 2, kind:'lot',  v:18, park:null, x:58, y: 2, w:25, h:24},
+  {id: 3, kind:'lot',  v:13, park:1, x:86, y: 2, w:25, h:24},
+  {id: 4, kind:'park', v: 0, park:null, x: 2, y:29, w:25, h:24, nm:'西公園'},
+  {id: 5, kind:'lot',  v:11, park:0, x:30, y:29, w:25, h:24},
+  {id: 6, kind:'lot',  v:12, park:1, x:58, y:29, w:25, h:24},
+  {id: 7, kind:'park', v: 0, park:null, x:86, y:29, w:25, h:24, nm:'東公園'},
+  {id: 8, kind:'lot',  v:10, park:0, x: 2, y:56, w:25, h:24},
+  {id: 9, kind:'lot',  v:17, park:null, x:30, y:56, w:25, h:24},
+  {id:10, kind:'lot',  v:16, park:null, x:58, y:56, w:25, h:24},
+  {id:11, kind:'lot',  v:14, park:1, x:86, y:56, w:25, h:24},
+  {id:12, kind:'lot',  v:21, park:null, x:30, y:83, w:53, h:24}
 ];
 const NAREA = AREAS.length;
 const PARK_AREA = [4, 7];                        // 公園番号 → エリアID
@@ -233,8 +268,9 @@ function beginRound(G){
   G.phase='roll';
   return G;
 }
-function rollDie(G){
-  const roll = 1+Math.floor(Math.random()*6);
+// roll を渡すと、その目で進む。描画側はダイスの転がりを見せてから確定した目を渡す。
+function rollDie(G, roll){
+  roll = roll || 1+Math.floor(Math.random()*6);
   G.roll = roll;
   let i=G.marker, moved=0;
   while(moved<roll){ i=(i+1)%NSPACE; if(!G.spaces[i].sold) moved++; }
@@ -513,88 +549,195 @@ const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 
 function newGame(){
   G=createGame(NAMES,PERSONAS); screen='play'; busy=false; selCube=-1;
+  dice.rolling=false; dice.landed=false;
   render(); step();
 }
 
-/* ---- 街区の SVG ---- */
+/* ============================================================
+   街区図
+   ------------------------------------------------------------
+   街区は 25×24（21番地だけ2区画ぶんの53幅）。上の 13.9 が敷地で、
+   ビルか公園を描く。下の 8.1 が「台帳バンド」で、7つの枠に
+   キューブが並ぶ。どちらも一目で数えられることを最優先にしている。
+   ============================================================ */
+
+const SITE_H = 13.9;                 // 敷地（ビル・公園）の高さ
+const BAND_H = 8.1;                  // 台帳バンド（キューブ7枠）の高さ
+const SKIN   = ['#dccfae','#d1c19c','#c5b48c','#e3d8ba','#bda98a','#cbab89'];   // 外壁の色味
+
+// 区画IDだけで決まる乱数。街並みは毎局おなじになる。
+function rnd(seed){
+  let s=(seed*2654435761)>>>0||1;
+  return function(){ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; };
+}
+function fx(n){ return (Math.round(n*100)/100); }
+
 function slots(d){
-  const s=4.2, g=1.1;
-  const w1=4*s+3*g, w2=3*s+2*g;
-  const y1=d.y+d.h-10.6, y2=y1+s+g;
-  const x1=d.x+(d.w-w1)/2, x2=d.x+(d.w-w2)/2;
+  const s=2.85, g=0.4, wtot=CAP*s+(CAP-1)*g;
+  const x0=d.x+(d.w-wtot)/2, y0=d.y+d.h-1-BAND_H+(BAND_H-s)/2;
   const out=[];
-  for(let i=0;i<4;i++) out.push([x1+i*(s+g), y1]);
-  for(let i=0;i<3;i++) out.push([x2+i*(s+g), y2]);
+  for(let i=0;i<CAP;i++) out.push([x0+i*(s+g), y0]);
   return {pos:out, s:s};
 }
+
 function treeSVG(cx,cy,r){
-  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#4b7d63" opacity=".85"/>'
-       + '<circle cx="'+(cx-r*0.4)+'" cy="'+(cy-r*0.35)+'" r="'+(r*0.62)+'" fill="#5d926f" opacity=".8"/>';
+  return '<circle cx="'+fx(cx)+'" cy="'+fx(cy)+'" r="'+fx(r)+'" fill="#42765d"/>'
+       + '<circle cx="'+fx(cx-r*0.34)+'" cy="'+fx(cy-r*0.32)+'" r="'+fx(r*0.66)+'" fill="#56926f"/>';
 }
-function boardSVG(pickable){
-  const open = pickable ? openAreas(G) : [];
-  let h='<svg viewBox="0 0 110 94" role="img" aria-label="街区図">';
-  // 街路のにじみ
-  h+='<rect x="0" y="0" width="110" height="94" fill="#070d18"/>';
-  h+='<g stroke="#16243c" stroke-width=".5" opacity=".9">';
-  for(let x=15.5;x<110;x+=27) h+='<path d="M'+x+' 0 V94"/>';
-  for(let y=12.5;y<94;y+=23) h+='<path d="M0 '+y+' H110"/>';
+
+// ビル群。価値の高い区画ほど高く建ち、天辺に段と尖塔がつく。
+function skyline(d){
+  const r=rnd(d.id+13);
+  const B=d.y+14.2, top=d.y+2.4, hmax=B-top;
+  const rich=(d.v-9)/12;                                  // 0（9番地）〜 1（21番地）
+  const n=(d.w>34?7:4)+Math.floor(r()*2);
+  let x=d.x+1.8, left=d.w-3.6, out='', win='';
+  for(let i=0;i<n && left>1.6;i++){
+    const rest=n-i;
+    const bw = rest===1 ? left
+      : Math.max(2.2, Math.min(left-2.2*(rest-1), left/rest*(0.72+r()*0.56)));
+    const f=Math.max(0.24, Math.min(1, 0.28+rich*0.42+r()*0.4));
+    // 全高 hmax*f のうち、冠と尖塔ぶんを先に取り分ける。
+    // こうしないと背の高いビルの尖塔が街区の枠を突き抜ける。
+    const total=hmax*f, crowned=(f>0.66);
+    const ex=crowned ? Math.min(4.6, total*0.42) : 0;
+    const hh=total-ex, sk=SKIN[Math.floor(r()*SKIN.length)];
+    out+='<rect x="'+fx(x)+'" y="'+fx(B-hh)+'" width="'+fx(bw)+'" height="'+fx(hh)
+       +'" fill="'+sk+'" stroke="#6d5c40" stroke-width=".22"/>';
+    const cols=Math.max(1,Math.min(4,Math.round(bw/1.5))), rows=Math.max(1,Math.floor(hh/1.9));
+    const gw=bw/(cols+1), gh=hh/(rows+1);
+    for(let c=1;c<=cols;c++) for(let q=1;q<=rows;q++)
+      win+='<rect x="'+fx(x+gw*c-0.26)+'" y="'+fx(B-hh+gh*q-0.38)+'" width=".52" height=".76" rx=".1"/>';
+    if(crowned){                                          // 高層には段になった冠と尖塔
+      const ch=ex*0.28, cw=bw*0.6, cx=x+(bw-cw)/2, cy=B-hh-ch;
+      const h2=ex*0.20, c2=cw*0.46, x2=x+(bw-c2)/2, y2=cy-h2;
+      const sp=ex*0.34, mid=x+bw/2;
+      out+='<rect x="'+fx(cx)+'" y="'+fx(cy)+'" width="'+fx(cw)+'" height="'+fx(ch)+'" fill="'+sk+'" stroke="#6d5c40" stroke-width=".2"/>'
+         + '<rect x="'+fx(x2)+'" y="'+fx(y2)+'" width="'+fx(c2)+'" height="'+fx(h2)+'" fill="'+sk+'" stroke="#6d5c40" stroke-width=".2"/>'
+         + '<path d="M'+fx(mid)+' '+fx(y2)+' V'+fx(y2-sp)+'" stroke="#b08d2a" stroke-width=".3"/>'
+         + '<circle cx="'+fx(mid)+'" cy="'+fx(y2-sp-ex*0.12)+'" r="'+fx(ex*0.1)+'" fill="#c9a227"/>';
+    }
+    x+=bw; left-=bw;
+  }
+  return out+'<g fill="#7a6947" opacity=".5">'+win+'</g>';
+}
+
+// 公園。園路・池・木立・東屋。左上は住所板が載るので空けてある。
+function parkArt(d){
+  const X=d.x+1, Y=d.y+1, W=d.w-2, H=SITE_H;
+  const px=(t)=>fx(X+W*t), py=(t)=>fx(Y+H*t);
+  let o='<rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" rx=".7" fill="#2f5c4c"/>'
+   + '<path d="M'+X+' '+py(.78)+' C'+px(.28)+' '+py(.5)+' '+px(.6)+' '+py(.95)+' '+fx(X+W)+' '+py(.55)+'"'
+     + ' fill="none" stroke="#c9ba90" stroke-width=".9" opacity=".7"/>'
+   + '<ellipse cx="'+px(.74)+'" cy="'+py(.3)+'" rx="'+fx(W*0.16)+'" ry="'+fx(H*0.15)+'" fill="#2a6070"/>'
+   + '<ellipse cx="'+px(.74)+'" cy="'+py(.3)+'" rx="'+fx(W*0.16)+'" ry="'+fx(H*0.15)+'" fill="none" stroke="#54929f" stroke-width=".25"/>'
+   + '<path d="M'+px(.68)+' '+py(.28)+' q'+fx(W*.06)+' -.7 '+fx(W*.12)+' 0" fill="none" stroke="#7fb4bd" stroke-width=".2"/>';
+  [[.14,.86,1.9],[.30,.72,1.5],[.46,.86,1.7],[.62,.66,1.3],[.88,.74,1.8],[.5,.24,1.4]]
+    .forEach(p=>{ o+=treeSVG(X+W*p[0], Y+H*p[1], p[2]); });
+  o+='<path d="M'+px(.30)+' '+py(.44)+' l1.9 -1.6 l1.9 1.6 z" fill="#d5c79c"/>'          // 東屋
+   + '<rect x="'+px(.315)+'" y="'+py(.44)+'" width="2.9" height="1.7" fill="#a2946f"/>';
+  return o;
+}
+
+// 住所板。区画は番地の数字、公園は名前。
+function plaque(d){
+  const pw=(d.kind==='park'?15.4:10.6), ph=6.9, px=d.x+1.8, py=d.y+1.8;
+  let o='<rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" rx=".6" fill="#101b2d" opacity=".93"/>'
+   + '<rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" rx=".6" fill="none" stroke="#c9a227" stroke-width=".3" opacity=".8"/>';
+  if(d.kind==='park')
+    o+='<text x="'+fx(px+pw/2)+'" y="'+fx(py+4.8)+'" text-anchor="middle" font-size="4.1" fill="#e8dcc0" letter-spacing=".3">'+d.nm+'</text>';
+  else
+    o+='<text x="'+fx(px+pw/2)+'" y="'+fx(py+5.5)+'" text-anchor="middle" font-size="6.2" font-family="Didot,Bodoni 72,serif" fill="#e8dcc0">'+d.v+'</text>';
+  return o;
+}
+
+// 街路。センターライン・横断歩道・街灯。
+function streetsSVG(){
+  const vx=[28.5,56.5,84.5], hy=[27.5,54.5,81.5];
+  let h='<rect x="0" y="0" width="113" height="109" fill="#080e1a"/>';
+  h+='<g stroke="#c9a227" stroke-width=".26" opacity=".26" stroke-dasharray="1.6 2.6">';
+  vx.forEach(x=>{ h+='<path d="M'+x+' 0 V109"/>'; });
+  hy.forEach(y=>{ h+='<path d="M0 '+y+' H113"/>'; });
+  h+='</g><g stroke="#93a0b4" stroke-width=".28" opacity=".26">';
+  vx.forEach(x=>{ hy.forEach(y=>{
+    for(let k=-1;k<=1;k++){
+      h+='<path d="M'+fx(x+k*0.75)+' '+fx(y-2.3)+' v-1.5"/><path d="M'+fx(x+k*0.75)+' '+fx(y+2.3)+' v1.5"/>'
+       + '<path d="M'+fx(x-2.3)+' '+fx(y+k*0.75)+' h-1.5"/><path d="M'+fx(x+2.3)+' '+fx(y+k*0.75)+' h1.5"/>';
+    }
+  }); });
+  h+='</g><g fill="#c9a227" opacity=".4">';
+  vx.forEach(x=>{ hy.forEach(y=>{ h+='<circle cx="'+x+'" cy="'+y+'" r=".5"/>'; }); });
   h+='</g>';
 
+  // 21番地の左右に空く区域。都市計画図らしく方位盤と図名を入れておく。
+  const cx=14.5, cy=95, r=7.4;
+  h+='<g opacity=".45"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#c9a227" stroke-width=".3"/>'
+   + '<circle cx="'+cx+'" cy="'+cy+'" r="'+fx(r*0.66)+'" fill="none" stroke="#c9a227" stroke-width=".2"/>'
+   + '<path d="M'+fx(cx-r*0.8)+' '+cy+' L'+cx+' '+fx(cy-r*0.2)+' L'+fx(cx+r*0.8)+' '+cy
+     + ' L'+cx+' '+fx(cy+r*0.2)+' Z" fill="#c9a227" opacity=".45"/>'
+   + '<path d="M'+cx+' '+fx(cy-r*0.82)+' L'+fx(cx+r*0.22)+' '+cy+' L'+cx+' '+fx(cy+r*0.82)
+     + ' L'+fx(cx-r*0.22)+' '+cy+' Z" fill="#c9a227"/>'
+   + '<text x="'+cx+'" y="'+fx(cy-r-1.4)+'" text-anchor="middle" font-size="3.4" fill="#c9a227" letter-spacing=".4">N</text></g>';
+
+  h+='<g opacity=".4"><text x="98.5" y="92.5" text-anchor="middle" font-size="5" font-family="Didot,Bodoni 72,serif"'
+   + ' fill="#c9a227" letter-spacing="1.4">DOWN</text>'
+   + '<text x="98.5" y="98.5" text-anchor="middle" font-size="5" font-family="Didot,Bodoni 72,serif"'
+   + ' fill="#c9a227" letter-spacing="1.4">TOWN</text>'
+   + '<path d="M89.5 101.6 H107.5" stroke="#c9a227" stroke-width=".3"/>'
+   + '<text x="98.5" y="106" text-anchor="middle" font-size="2.8" fill="#93a0b4" letter-spacing="1">CITY PLAN</text></g>';
+  return h;
+}
+
+function boardSVG(pickable){
+  const open = pickable ? openAreas(G) : [];
+  let h='<svg viewBox="0 0 113 109" role="img" aria-label="街区図">'+streetsSVG();
+
   AREAS.forEach(d=>{
-    const A=G.areas[d.id];
-    const park=d.kind==='park';
-    const can=open.indexOf(d.id)>=0;
+    const A=G.areas[d.id], park=(d.kind==='park'), can=open.indexOf(d.id)>=0;
     const prov=A.sold?A.owner:ownerOf(A.cubes);
     const oc=prov===null?null:COLORS[prov];
+    const bandY=d.y+d.h-1-BAND_H;
 
     h+='<g class="area'+(can?' pick':'')+'" data-area="'+d.id+'">';
-    // 地面
-    h+='<rect class="lotbg" x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx=".8" fill="'
-      +(park?'#2c5347':'#e8dcc0')+'" opacity="'+(A.sold?.35:1)+'"/>';
-    if(oc) h+='<rect x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx=".8" fill="'+oc+'" opacity="'+(A.sold?.5:.16)+'"/>';
-    h+='<rect x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx=".8" fill="none" stroke="'
-      +(can?'#c9a227':(oc||'#0d1626'))+'" stroke-width="'+(can?.9:.5)+'"/>';
+    h+='<rect x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx="1.2" fill="#a6987a"/>';   // 歩道
+    h+='<rect class="lotbg" x="'+(d.x+1)+'" y="'+(d.y+1)+'" width="'+(d.w-2)+'" height="'+SITE_H+'" rx=".7" fill="#e6dabd"/>';
+    h+= park ? parkArt(d) : skyline(d);
+    if(oc) h+='<rect x="'+(d.x+1)+'" y="'+(d.y+1)+'" width="'+(d.w-2)+'" height="'+SITE_H+'" rx=".7" fill="'+oc+'" opacity="'+(A.sold?.44:.15)+'"/>';
+    h+=plaque(d);
 
-    if(park){
-      h+=treeSVG(d.x+d.w*0.24, d.y+4.6, 2.9)+treeSVG(d.x+d.w*0.50, d.y+3.7, 2.2)+treeSVG(d.x+d.w*0.76, d.y+5.0, 2.5);
-      h+='<text x="'+(d.x+d.w/2)+'" y="'+(d.y+9.6)+'" text-anchor="middle" font-size="3.7" fill="#e6f0e4" letter-spacing=".4">'+d.nm+'</text>';
-    }else{
-      h+='<text x="'+(d.x+d.w/2)+'" y="'+(d.y+7.4)+'" text-anchor="middle" font-size="7.4" font-family="Didot,Bodoni 72,serif" fill="'
-        +(A.sold?'#e8dcc0':'#22190e')+'">'+d.v+'</text>';
-      if(d.park!==null){
-        const mine=G.areas[PARK_AREA[d.park]];
-        const lit=mine.sold&&mine.owner!==null;
-        h+='<text x="'+(d.x+d.w-2.2)+'" y="'+(d.y+4.4)+'" text-anchor="end" font-size="3.2" fill="'
-          +(lit?COLORS[mine.owner]:'#8a7a52')+'">×2</text>';
-      }
+    if(d.park!==null){                                    // 公園に面した ×2 の印
+      const pk=G.areas[PARK_AREA[d.park]], lit=pk.sold&&pk.owner!==null;
+      const bx=d.x+d.w-1.8-6.8, by=d.y+1.8;
+      h+='<rect x="'+bx+'" y="'+by+'" width="6.8" height="4.8" rx=".5" fill="'+(lit?COLORS[pk.owner]:'#2f5c4c')+'"/>'
+       + '<text x="'+fx(bx+3.4)+'" y="'+fx(by+3.5)+'" text-anchor="middle" font-size="3.3" fill="#f2ead9">×2</text>';
     }
 
-    // キューブ
+    // 台帳バンド ── ここだけ見れば何個入っているかが分かる
+    h+='<rect x="'+(d.x+1)+'" y="'+fx(bandY)+'" width="'+(d.w-2)+'" height="'+BAND_H+'" rx=".6" fill="#111d31"/>';
     const sl=slots(d);
     if(A.sold){
-      // 決着済み。地色が所有者の色になるので「売却済」の文字は要らない
-      if(A.owner!==null){
-        h+='<rect x="'+(d.x+d.w/2-3.1)+'" y="'+(d.y+d.h-8.2)+'" width="6.2" height="6.2" rx=".7" fill="'+COLORS[A.owner]+'" stroke="#0d1626" stroke-width=".5"/>';
-      }else{
-        h+='<text x="'+(d.x+d.w/2)+'" y="'+(d.y+d.h-4.2)+'" text-anchor="middle" font-size="3.4" fill="#9aa6b6">所有者なし</text>';
-      }
+      if(A.owner!==null)
+        h+='<rect x="'+fx(d.x+d.w/2-3.2)+'" y="'+fx(bandY+BAND_H/2-3.2)+'" width="6.4" height="6.4" rx=".8" fill="'
+          +COLORS[A.owner]+'" stroke="#0d1626" stroke-width=".5"/>';
+      else
+        h+='<text x="'+fx(d.x+d.w/2)+'" y="'+fx(bandY+BAND_H/2+1.3)+'" text-anchor="middle" font-size="3.4" fill="#8b96a8">所有者なし</text>';
     }else{
       let n=0;
       for(let c=0;c<NP;c++) for(let q=0;q<A.cubes[c];q++){
         const pt=sl.pos[n++];
-        h+='<rect x="'+pt[0]+'" y="'+pt[1]+'" width="'+sl.s+'" height="'+sl.s+'" rx=".5" fill="'+COLORS[c]+'" stroke="rgba(0,0,0,.45)" stroke-width=".3"/>';
+        h+='<rect x="'+fx(pt[0])+'" y="'+fx(pt[1])+'" width="'+sl.s+'" height="'+sl.s+'" rx=".4" fill="'+COLORS[c]+'" stroke="rgba(0,0,0,.5)" stroke-width=".25"/>';
       }
       for(;n<CAP;n++){
         const pt=sl.pos[n];
-        h+='<rect x="'+pt[0]+'" y="'+pt[1]+'" width="'+sl.s+'" height="'+sl.s+'" rx=".5" fill="none" stroke="'
-          +(park?'rgba(255,255,255,.22)':'rgba(0,0,0,.20)')+'" stroke-width=".3"/>';
+        h+='<rect x="'+fx(pt[0])+'" y="'+fx(pt[1])+'" width="'+sl.s+'" height="'+sl.s+'" rx=".4" fill="rgba(255,255,255,.04)" stroke="rgba(232,220,192,.22)" stroke-width=".25"/>';
       }
     }
+
+    h+='<rect x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" rx="1.2" fill="none" stroke="'
+      +(can?'#c9a227':(oc||'rgba(0,0,0,.55)'))+'" stroke-width="'+(can?1:.5)+'"/>';
     h+='</g>';
   });
-  h+='</svg>';
-  return '<div class="board">'+h+'</div>';
+  return '<div class="board">'+h+'</svg></div>';
 }
 
 function trackHTML(){
@@ -607,11 +750,65 @@ function trackHTML(){
   return h+'</div></div>';
 }
 
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function dieHTML(n){
-  const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];
+  const P=PIPS[n]||[];
   let h='<span class="die">';
   for(let i=0;i<9;i++) h+='<u class="'+(P.indexOf(i)>=0?'on':'')+'"></u>';
   return h+'</span>';
+}
+
+/* ---- 転がるダイス ----------------------------------------------
+   立方体の各面を translateZ で外向きに置き、その配置の逆回転を
+   かければ、その面が正面を向く。回転角は常に増やしていくので
+   何度振っても同じ向きへ転がり続ける。                            */
+const FACE_T=[null,
+  'translateZ(28px)',                     // 1（正面）
+  'rotateY(90deg) translateZ(28px)',      // 2（右）
+  'rotateX(90deg) translateZ(28px)',      // 3（上）
+  'rotateX(-90deg) translateZ(28px)',     // 4（下）
+  'rotateY(-90deg) translateZ(28px)',     // 5（左）
+  'rotateY(180deg) translateZ(28px)'];    // 6（裏）── 対面の和は7
+const FACE_SHOW=[null,[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,-180]];
+const DICE_MS=1050, DICE_HOLD=680;
+
+let dice={n:1, rx:0, ry:0, rolling:false, landed:false};
+
+// cur を超え、target と360度合同になる角度のうち minTurns 回転ぶん先のもの
+function landAngle(cur,target,minTurns){
+  return Math.ceil((cur+360*minTurns-target)/360)*360+target;
+}
+function diceHTML(){
+  let h='<div class="dicebox'+(dice.rolling?' rolling':'')+'"><div class="diceshadow"></div><div class="dicehop">'
+      + '<div class="cube3d'+(dice.landed?' landed':'')+'" style="transform:rotateX('+dice.rx+'deg) rotateY('+dice.ry+'deg)">';
+  for(let v=1;v<=6;v++){
+    h+='<div class="f" style="transform:'+FACE_T[v]+'">';
+    for(let i=0;i<9;i++) h+='<u class="'+(PIPS[v].indexOf(i)>=0?'on':'')+'"></u>';
+    h+='</div>';
+  }
+  return h+'</div></div></div>';
+}
+function startRoll(){
+  if(busy || G.phase!=='roll') return;
+  busy=true;
+  const v=1+Math.floor(Math.random()*6);
+  const nrx=landAngle(dice.rx,FACE_SHOW[v][0],2), nry=landAngle(dice.ry,FACE_SHOW[v][1],3);
+  dice.rolling=true; dice.landed=false;
+  render();                                   // まず「振る前の向き」で描き、
+  const el=app.querySelector('.cube3d');
+  if(!el){ dice.rx=nrx; dice.ry=nry; settleRoll(v); return; }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{   // 次のフレームで目標へ倒す
+    el.style.transform='rotateX('+nrx+'deg) rotateY('+nry+'deg)';
+  }));
+  setTimeout(()=>{
+    dice.rx=nrx; dice.ry=nry; dice.rolling=false; dice.landed=true; dice.n=v;
+    render();                                 // 出目を見せてひと呼吸おく
+    setTimeout(()=>settleRoll(v), DICE_HOLD);
+  }, DICE_MS);
+}
+function settleRoll(v){
+  dice.rolling=false; dice.landed=false; dice.n=v;
+  rollDie(G,v); busy=false; render(); step();
 }
 
 function seatsHTML(){
@@ -659,8 +856,13 @@ function render(){
   h+='<div class="stage">';
   if(G.phase==='roll'){
     h+='<div class="eyebrow">'+esc(G.players[G.active].name)+' の手番 ── <b>ダイスでマスを決める</b></div>';
-    h+='<div class="ask" style="margin-top:16px">'+(G.active===0?'ダイスを振る':'相手が振っている…')+'</div>';
-    h+='<div class="high">マーカーは <b>'+(G.marker+1)+'</b> 番</div>';
+    h+=diceHTML();
+    h+='<div class="ask">'+(dice.rolling ? '&nbsp;'
+        : dice.landed ? '出目 '+dice.n
+        : (G.active===0?'ダイスを振る':esc(G.players[G.active].name)+' が振っている…'))+'</div>';
+    h+='<div class="high">'+(dice.landed
+        ? '未売却のマスを <b>'+dice.n+'</b> つ進む'
+        : 'マーカーは <b>'+(G.marker+1)+'</b> 番')+'</div>';
   }else{
     h+='<div class="eyebrow">'+(G.marker+1)+'番のマス ── <b>'+(G.phase==='place'?'落札者が4個を配置する':'降りたら以降は参加できない')+'</b></div>';
     h+=lotsHTML();
@@ -682,6 +884,8 @@ function render(){
   if(G.phase==='roll' && G.active===0 && !busy){
     h+='<div class="acts"><button class="btn primary" id="roll">ダイスを振る</button></div>';
     h+='<div class="note">出た目の数だけ、未売却のマスを進む。</div>';
+  }else if(G.phase==='roll'){
+    h+='<div class="note">'+(dice.landed?'マーカーが進む…':'&nbsp;')+'</div>';
   }else if(G.phase==='auction' && bidder(G).you && !busy){
     const need=G.high+1, max=me.cash;
     if(myBid<need) myBid=need;
@@ -720,7 +924,7 @@ function render(){
 function wire(){
   const $=id=>app.querySelector('#'+id);
   const me=G.players[0];
-  if($('roll')) $('roll').onclick=()=>{ busy=true; render(); setTimeout(()=>{ rollDie(G); busy=false; render(); step(); },320); };
+  if($('roll')) $('roll').onclick=startRoll;
   if($('up'))   $('up').onclick=()=>{ myBid++; render(); };
   if($('dn'))   $('dn').onclick=()=>{ myBid--; render(); };
   if($('bid'))  $('bid').onclick=()=>{ applyBid(G,me,myBid); myBid=0; render(); step(); };
@@ -753,8 +957,8 @@ function step(){
 
   if(G.phase==='roll'){
     if(G.active===0){ busy=false; render(); return; }
-    busy=true; render();
-    setTimeout(()=>{ rollDie(G); busy=false; render(); step(); }, 620);
+    render();
+    setTimeout(startRoll, 480);               // 相手も同じダイスを転がす
     return;
   }
   if(G.phase==='auction'){

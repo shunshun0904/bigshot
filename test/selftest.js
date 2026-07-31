@@ -48,18 +48,27 @@ ok(api.AREAS.filter(a => a.kind === 'park').length === 2, '公園は2');
   ok(per[0].length === 3 && per[1].length === 3, '各公園に ×2 が3区画ずつ');
   const marked = per[0].concat(per[1]).map(a => a.v).sort((x,y)=>x-y);
   ok(marked.join(',') === '9,10,11,12,13,14', '×2 は低額の6区画', marked.join(','));
-  // 幾何的にも公園と接していること（辺を共有）
-  const touch = (a,b) => {
-    const hx = a.x < b.x + b.w + 2.1 && b.x < a.x + a.w + 2.1;
-    const hy = a.y < b.y + b.h + 2.1 && b.y < a.y + a.h + 2.1;
-    return hx && hy;
+  // 幾何的にも公園の正面にあること（街路1本ぶん＝3 を挟んで隣り合う）
+  // 片方の軸で実際に重なり、もう片方が街路1本ぶん（3）だけ空いている＝通りを挟んで正面。
+  // 単なる箱の近さで判定すると角どうしが触れただけの斜向かいまで拾ってしまう。
+  const ST = 3;
+  const facing = (a,b) => {
+    const gapX = Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w));
+    const gapY = Math.max(a.y - (b.y + b.h), b.y - (a.y + a.h));
+    return (gapX < -1 && Math.abs(gapY - ST) < 0.5) || (gapY < -1 && Math.abs(gapX - ST) < 0.5);
   };
-  let geo = true;
+  let geo = true, extra = 0;
   [0,1].forEach(k => {
     const park = api.AREAS[api.PARK_AREA[k]];
-    per[k].forEach(a => { if(!touch(park, a)) geo = false; });
+    per[k].forEach(a => { if(!facing(park, a)) geo = false; });
+    // 公園に面しているのに ×2 が付いていない区画がないこと
+    api.AREAS.forEach(a => {
+      if(a.kind !== 'lot' || a.park === k) return;
+      if(facing(park, a)) extra++;
+    });
   });
-  ok(geo, '×2 区画はその公園に接している');
+  ok(geo, '×2 区画はその公園に面している');
+  ok(extra === 0, '公園に面する区画はすべて ×2 が付いている', String(extra));
 }
 {
   const cap = api.NAREA * api.CAP, cubes = api.NSPACE * 4;
