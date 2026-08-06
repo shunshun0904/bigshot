@@ -78,7 +78,18 @@ body{
 .die u.on{visibility:visible}
 
 /* ---------- 3D dice ---------- */
-.dicebox{height:96px;display:flex;align-items:center;justify-content:center;perspective:300px;margin:4px 0 0}
+.dicebox{height:96px;display:flex;align-items:center;justify-content:center;perspective:300px;margin:4px 0 0;
+  transition:transform .18s ease}
+/* ダイスと「振る」の文字でひとつのボタン。ダイスそのものを叩いても振れる */
+.rollzone{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:center}
+button.rollzone{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rollcta{display:inline-block;margin-top:4px;padding:11px 30px;border:1px solid var(--brass);border-radius:2px;
+  font-family:var(--display);font-size:17px;letter-spacing:.14em;color:var(--brass);
+  transition:background-color .15s ease,color .15s ease}
+button.rollzone:hover .rollcta,button.rollzone:active .rollcta{background:var(--brass);color:#0d1626}
+button.rollzone:hover .dicebox{transform:scale(1.06)}
+button.rollzone:active .dicebox{transform:scale(.97)}
+button.rollzone:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 .dicehop{transform-style:preserve-3d}
 .dicebox.rolling .dicehop{animation:dicehop 1.05s cubic-bezier(.32,.7,.4,1)}
 @keyframes dicehop{
@@ -896,11 +907,16 @@ function render(){
 
   h+='<div class="stage">';
   if(G.phase==='roll'){
+    const myRoll=(G.active===0 && !busy);
     h+='<div class="eyebrow">'+esc(G.players[G.active].name)+' の手番 ── <b>ダイスでマスを決める</b></div>';
-    h+=diceHTML();
-    h+='<div class="ask">'+(dice.rolling ? '&nbsp;'
-        : dice.landed ? '出目 '+dice.n
-        : (G.active===0?'ダイスを振る':esc(G.players[G.active].name)+' が振っている…'))+'</div>';
+    // ダイスと文字でひとつのボタンにする。振れないときはただの表示に落とす
+    const inner=diceHTML()+(myRoll
+      ? '<span class="rollcta">ダイスを振る</span>'
+      : '<div class="ask">'+(dice.rolling ? '&nbsp;'
+          : dice.landed ? '出目 '+dice.n
+          : esc(G.players[G.active].name)+' が振っている…')+'</div>');
+    h+= myRoll ? '<button class="rollzone" id="roll">'+inner+'</button>'
+               : '<div class="rollzone">'+inner+'</div>';
     h+='<div class="high">'+(dice.landed
         ? '未売却のマスを <b>'+dice.n+'</b> つ進む'
         : 'マーカーは <b>'+(G.marker+1)+'</b> 番')+'</div>';
@@ -922,11 +938,10 @@ function render(){
   h+=seatsHTML();
   h+='<div class="panel">';
 
-  if(G.phase==='roll' && G.active===0 && !busy){
-    h+='<div class="acts"><button class="btn primary" id="roll">ダイスを振る</button></div>';
-    h+='<div class="note">出た目の数だけ、未売却のマスを進む。</div>';
-  }else if(G.phase==='roll'){
-    h+='<div class="note">'+(dice.landed?'マーカーが進む…':'&nbsp;')+'</div>';
+  if(G.phase==='roll'){
+    // 振るボタンはダイスと一体なので、ここには説明だけ置く
+    h+='<div class="note">'+(dice.landed ? 'マーカーが進む…'
+      : (G.active===0 && !busy) ? '出た目の数だけ、未売却のマスを進む。' : '&nbsp;')+'</div>';
   }else if(G.phase==='auction' && bidder(G).you && !busy){
     const need=G.high+1, max=me.cash;
     if(myBid<need) myBid=need;
